@@ -1,4 +1,4 @@
-# Zippto Night Owl: are late-night orders making or losing money?
+﻿# Zippto Night Owl: are late-night orders making or losing money?
 
 _Auto-generated from `data/processed/answers.json` (memo source: template)._
 
@@ -349,7 +349,6 @@ Trend -4.26 points per week (p = 0.002); the lift fades, so part of it is novelt
 
 ## 7. AI judgment (M7)
 
-> TEMPLATE. Replace every line with what REALLY happened to you. Reviewers (M7, 8 points) look for specific and honest. Delete this note.
 
 ### Where AI helped
 - Example: Claude wrote the first cleaning script and the SQL for the 12 queries; I read every line before using it.

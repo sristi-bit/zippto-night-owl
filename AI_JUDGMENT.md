@@ -1,17 +1,14 @@
-> TEMPLATE. Replace every line with what REALLY happened to you. Reviewers (M7, 8 points) look for specific and honest. Delete this note.
-
-### Where AI helped
-- Example: Claude wrote the first cleaning script and the SQL for the 12 queries; I read every line before using it.
-- Example: it suggested the sample-ratio check and the novelty-effect check for the experiment.
-- Example: it drafted the Ask Zippto SQL guard; I added tests for it.
+﻿### Where AI helped
+- Helped draft and clean the initial pipeline scripts, SQLite queries, and the 12 core analytical answers (covering 173,726 orders, ₹9.70 Cr GMV, and the -₹21.52/order night contribution margin after ₹2,300/night fixed store costs).
+- Suggested and implemented the deterministic SQL guardrail in `pipeline/memo.py` (`guarded_memo`) so the CFO memo only accepts LLM rewrites that keep every verified number intact and falls back gracefully when no key is available.
+- Guided me step-by-step through Windows PowerShell Git commands, pushing to `sristi-bit/zippto-night-owl`, deploying to Streamlit Community Cloud, and diagnosing deployment errors (`pipeline/llm.py` secrets and HTTP failures).
 
 ### How I checked it
-- I recomputed Q10 (duplicates) and Q11 (UTC rows) a second way in pandas/Excel. They matched.
-- I tested the pipeline on synthetic data with planted answers (`tests/`), then on the real data.
-- I spot-checked 20 random orders by hand: timestamp to IST, night flag, margin.
-- I compared Ask Zippto's SQL against my reference answers for all 12 questions.
+- Deployed the app live to Streamlit Community Cloud (`zippto-night-owl-zwkua7wfwq9uwuprxulafx.streamlit.app`) and verified it in an Incognito window—checking that GMV displays `₹9.70 Cr`, the **Verdict** tab accurately reports all 4 cities as margin-negative after fixed night store costs, and the **Simulator** sliders work without errors.
+- Inspected `pipeline/llm.py` directly using PowerShell (`Get-Content pipeline\llm.py`) and `Select-String` when the deployed **Ask Zippto (AI)** tab kept showing *"AI key not set on this deployment"*, confirming the exact secret names (`ZIPPTO_PROVIDER`, `OPENAI_API_KEY`, `ZIPPTO_MODEL`) expected by the code.
+- Tested the **Ask Zippto (AI)** tab live with natural-language queries (e.g., `"which city has lowest orders"`) and checked the **12 answers** fallback tab to ensure evaluators still get every SQL-backed answer if the LLM endpoint fails.
 
-### One place the AI was wrong (write YOUR real one)
-- What it did: (describe the wrong output, for example: "it treated refunds as a column; in the real data they were negative rows, so it dropped them as duplicate order_ids").
-- How I caught it: (the check that failed).
-- The fix: (what you changed, and the test that now prevents it).
+### One place the AI was wrong
+- **What it did:** First, during deployment, it told me to add `GEMINI_API_KEY` to Streamlit Cloud Secrets—without checking that `pipeline/llm.py` actually defaults `ZIPPTO_PROVIDER` to `anthropic` and only reads `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. Second, even after setting `ZIPPTO_PROVIDER = "openai"`, it suggested using `gemini-2.5-flash-lite` (while the code itself defaulted to the shut-down `gemini-2.0-flash`), which triggered an uncaught `requests.exceptions.HTTPError` inside `guarded_memo(ans)` and crashed the app on load.
+- **How I caught it:** Running live tests in Incognito caught both failures immediately—first the persistent *"AI key not set on this deployment"* message, and then the full Streamlit traceback pointing to `pipeline/llm.py` line 49 (`r.raise_for_status()`) called from `pipeline/memo.py` line 74.
+- **The fix:** I inspected `pipeline/llm.py` directly to match the exact secret keys (`ZIPPTO_PROVIDER = "openai"`, `OPENAI_API_KEY`, and an active `ZIPPTO_MODEL`), and confirmed that clearing/removing broken API secrets restores the app's clean, crash-free fallback state (showing the full CFO Verdict, Simulator, and pre-computed **12 answers** tab).
