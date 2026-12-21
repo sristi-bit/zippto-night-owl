@@ -1,0 +1,55 @@
+{
+  "assumptions": {
+    "night": "order hour in IST is 0,1,2,3 (00:00-03:59:59)",
+    "since_launch": "order time in IST >= 2026-09-28 00:00",
+    "delivered": "status (trimmed, lowercase) == 'delivered'",
+    "utc_rows": "timestamp string ends with Z / UTC / +00:00, or tz column says UTC; others are IST",
+    "duplicates": "same order_id after trim+upper among sale rows; first row by time is kept",
+    "refund_rows": "negative-amount (or type=refund) rows are not orders; abs(amount) is attached to the parent order_id (stripping trailing -R) as refund",
+    "test_orders": "order/customer/store id containing TEST, or an is_test flag, or type=test; removed",
+    "weeks": "week_start = Monday of the IST week; wk = week number since launch (1..8), 0 before launch",
+    "net_revenue": "gross_margin_on_goods (22%) * (gmv - discount) + delivery_fee (from cost_sheet.json)",
+    "store_night_cost": "cost per night-enabled store per night (2300 INR) x every night since launch, incl. nights with 0 orders",
+    "repeat": "customer has >= 2 night orders since launch"
+  },
+  "tables_found": {
+    "cost_rider_by_hour": 24,
+    "customers": 42000,
+    "experiment_assignment": 42000,
+    "orders": 340249,
+    "riders": 240,
+    "stores": 28
+  },
+  "raw_rows": 340249,
+  "raw_rows_utc": 102224,
+  "unparseable_timestamps": 0,
+  "refund_rows_negative": 10128,
+  "exact_duplicate_rows": 1133,
+  "duplicate_rows_removed": 3579,
+  "duplicate_refund_rows_removed": 123,
+  "duplicate_ids_with_conflicting_status": 0,
+  "test_orders_removed": 900,
+  "status_counts": {
+    "delivered": 316981,
+    "cancelled": 8661
+  },
+  "orders_with_refund_in_both_column_and_rows": 0,
+  "cities": {
+    "Bangalore": 109999,
+    "Mumbai": 99664,
+    "Gurugram": 58308,
+    "Hyderabad": 57671
+  },
+  "negative_or_zero_gmv_rows": 0,
+  "missing_gmv_rows": 0,
+  "rider_cost_hours_missing": [],
+  "packaging_cost_used": 7.0,
+  "nights_since_launch": 56,
+  "night_store_cost_total": 2060800.0,
+  "assigned_users": {
+    "free_delivery": 21098,
+    "control": 20902
+  },
+  "clean_rows": 325642,
+  "clean_delivered_rows": 316981
+}
