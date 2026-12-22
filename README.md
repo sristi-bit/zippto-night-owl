@@ -33,3 +33,4 @@ Set AI keys in `.streamlit/secrets.toml` (see the `.example` file). Without a ke
 
 ## Next steps
 Store-night schedule optimiser, longer holdout for habit value, day-order spillover from the experiment.
+Watch Demo Walkthrough Video https://drive.google.com/file/d/1IFEZfN_7FpN6WKbvmZKDAL2DdAvyQJO3/view?usp=drive_link
